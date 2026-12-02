@@ -18,7 +18,8 @@ import {
   fetchPayment,
   razorpayReady,
 } from '../olympiad/razorpay.js';
-import { isDistrict } from '../olympiad/rules.js';
+import { expeditionRegisteredEmail } from '../olympiad/emails.js';
+import { EMAIL, isDistrict } from '../olympiad/rules.js';
 import {
   MessagingService,
   type SendResult,
@@ -39,11 +40,11 @@ const TEMPLATE_REMINDER = 'expedition_zoom_reminder';
 const SETTINGS_SLUG = 'expedition-settings';
 const CACHE_MS = 30_000;
 
-/** Used until CNA saves the settings in the admin. */
+/** Used until CNA saves the settings in the admin. Registration is free unless a fee is set there. */
 const FALLBACK = {
   opensAt: '2026-11-29T12:36:00.000Z',
   closesAt: '2026-12-26T09:48:00.000Z',
-  fee: 108,
+  fee: 0,
   minAge: 18,
 };
 
@@ -79,6 +80,7 @@ export type ExpeditionPhase = 'before' | 'open' | 'closed';
 export interface ExpeditionInput {
   name?: unknown;
   whatsapp?: unknown;
+  email?: unknown;
   district?: unknown;
   age?: unknown;
   gender?: unknown;
@@ -99,6 +101,9 @@ const REPLACES: Record<DeliveryStatus, string[]> = {
 };
 
 const DELIVERED = ['sent', 'delivered', 'read'];
+
+/** A registration that is complete: the fee is paid, or it was made while registration was free. */
+const CONFIRMED = ['paid', 'registered'];
 
 const digits = (value: unknown) =>
   text(value, 20)
@@ -146,7 +151,11 @@ export class ExpeditionService {
       mode: (doc.registrationMode as ExpeditionSettings['mode']) ?? 'auto',
       opensAt: date(doc.opensAt, FALLBACK.opensAt),
       closesAt: date(doc.closesAt, FALLBACK.closesAt),
-      fee: whole(doc.fee, FALLBACK.fee),
+      // 0 means registration is free and no payment opens.
+      fee:
+        typeof doc.fee === 'number' && Number.isInteger(doc.fee) && doc.fee >= 0
+          ? doc.fee
+          : FALLBACK.fee,
       minAge: whole(doc.minAge, FALLBACK.minAge),
       zoomLink: /^https:\/\/\S+$/.test(link) ? link : '',
     };
@@ -178,6 +187,7 @@ export class ExpeditionService {
 
     const name = text(input.name, 80);
     const mobile = digits(input.whatsapp);
+    const email = text(input.email, 120).toLowerCase();
     const district = text(input.district, 60);
     const age = Number(input.age);
     const gender = text(input.gender, 20) as Gender;
@@ -186,6 +196,8 @@ export class ExpeditionService {
       errors.name = 'Enter your full name (3 to 60 letters).';
     if (!MOBILE.test(mobile))
       errors.whatsapp = 'Enter a 10 digit Indian mobile number.';
+    if (!EMAIL.test(email))
+      errors.email = 'Enter an email like name@example.com.';
     if (!isDistrict(district)) errors.district = 'Choose your district.';
     if (!Number.isInteger(age) || age < 1 || age > MAX_AGE)
       errors.age = 'Enter your age.';
@@ -202,7 +214,9 @@ export class ExpeditionService {
         { whatsapp: 'This number is already registered.' },
         HttpStatus.CONFLICT,
       );
-    if (await this.registrations.exists({ whatsapp, status: 'paid' }))
+    if (
+      await this.registrations.exists({ whatsapp, status: { $in: CONFIRMED } })
+    )
       throw already();
 
     const visitor = ipHash(ip);
@@ -221,10 +235,11 @@ export class ExpeditionService {
     try {
       doc = await this.registrations
         .findOneAndUpdate(
-          { whatsapp, status: { $ne: 'paid' } },
+          { whatsapp, status: { $nin: CONFIRMED } },
           {
             $set: {
               name,
+              email,
               district,
               age,
               gender,
@@ -246,13 +261,46 @@ export class ExpeditionService {
     }
     if (!doc) throw new FormError('Please try again.');
 
+    if (s.fee === 0)
+      return {
+        id: String(doc._id),
+        name,
+        fee: 0,
+        order: null,
+        prefill: { name, email: '', contact: whatsapp },
+        receiptToken: await this.confirmFree(doc),
+      };
     return {
       id: String(doc._id),
       name,
       fee: s.fee,
       order: await this.openOrder(doc, s.fee),
       prefill: { name, email: '', contact: whatsapp },
+      receiptToken: null,
     };
+  }
+
+  /** While registration is free: the form alone confirms it, with its Registration ID and the Zoom link. */
+  private async confirmFree(doc: ExpeditionDoc) {
+    const confirmed = await this.registrations
+      .findOneAndUpdate(
+        { _id: doc._id, status: { $nin: CONFIRMED } },
+        { $set: { status: 'registered', paidAt: new Date() } },
+        { new: true },
+      )
+      .lean<ExpeditionDoc>();
+    if (confirmed) {
+      const regId = await this.nextRegId();
+      await this.registrations.updateOne({ _id: doc._id }, { $set: { regId } });
+      background('expedition confirmation', () =>
+        this.afterConfirmed({ ...confirmed, regId }),
+      );
+    }
+    return createToken(
+      'expedition-receipt',
+      String(doc._id),
+      RECEIPT_DAYS * DAY,
+    );
   }
 
   private async openOrder(doc: ExpeditionDoc, fee: number) {
@@ -290,7 +338,7 @@ export class ExpeditionService {
     }
     const paid = await this.registrations
       .findOneAndUpdate(
-        { _id: known._id, status: { $ne: 'paid' } },
+        { _id: known._id, status: { $nin: CONFIRMED } },
         {
           $set: {
             status: 'paid',
@@ -318,7 +366,7 @@ export class ExpeditionService {
     const regId = await this.nextRegId();
     await this.registrations.updateOne({ _id: paid._id }, { $set: { regId } });
     background('expedition confirmation', () =>
-      this.sendConfirmation({ ...paid, regId }),
+      this.afterConfirmed({ ...paid, regId }),
     );
     return true;
   }
@@ -411,7 +459,7 @@ export class ExpeditionService {
     const doc =
       ref && isValidObjectId(ref.id)
         ? await this.registrations
-            .findOne({ _id: ref.id, status: 'paid' })
+            .findOne({ _id: ref.id, status: { $in: CONFIRMED } })
             .lean<ExpeditionDoc>()
         : null;
     if (!doc?.regId) return null;
@@ -420,6 +468,7 @@ export class ExpeditionService {
       regId: doc.regId,
       name: doc.name,
       whatsapp: doc.whatsapp,
+      email: doc.email ?? '',
       district: doc.district,
       age: doc.age,
       gender: doc.gender,
@@ -436,7 +485,7 @@ export class ExpeditionService {
     const mobile = digits(input.whatsapp);
     const doc = MOBILE.test(mobile)
       ? await this.registrations
-          .findOne({ whatsapp: `+91${mobile}`, status: 'paid' })
+          .findOne({ whatsapp: `+91${mobile}`, status: { $in: CONFIRMED } })
           .lean<ExpeditionDoc>()
       : null;
     if (!doc) throw new FormError('This number is not registered yet.');
@@ -468,9 +517,9 @@ export class ExpeditionService {
       ? await this.registrations.findOne({ _id: id }).lean<ExpeditionDoc>()
       : null;
     if (!doc) throw new FormError('This registration was not found.');
-    if (doc.status !== 'paid')
+    if (!CONFIRMED.includes(doc.status))
       throw new FormError(
-        'The fee is not paid yet, so the Zoom link is not sent.',
+        'This registration is not complete yet, so the Zoom link is not sent.',
       );
     const s = await this.settings(true);
     if (!s.zoomLink)
@@ -503,7 +552,7 @@ export class ExpeditionService {
     const field = kind === 'link' ? 'message' : 'reminder';
     // People this press has not tried yet: each is tried once, so a number WhatsApp refuses is not retried in a loop.
     const waiting = {
-      status: 'paid',
+      status: { $in: CONFIRMED },
       $and: [
         kind === 'link'
           ? { 'message.status': { $nin: ['sent', 'delivered', 'read'] } }
@@ -563,6 +612,25 @@ export class ExpeditionService {
       );
   }
 
+  /** What a newly confirmed registration gets: the email, and the Zoom link on WhatsApp once it is set. */
+  private async afterConfirmed(doc: ExpeditionDoc) {
+    await Promise.all([
+      this.sendRegisteredEmail(doc),
+      this.sendConfirmation(doc),
+    ]);
+  }
+
+  private async sendRegisteredEmail(doc: ExpeditionDoc) {
+    if (!doc.email || !doc.regId) return;
+    const mail = expeditionRegisteredEmail({
+      name: doc.name,
+      regId: doc.regId,
+      pageUrl: `${config.siteUrl}/sarasvati-sindhu-darshan-yatra`,
+    });
+    const result = await this.messaging.email({ to: doc.email, ...mail });
+    await this.saveMessage(doc, 'mail', result);
+  }
+
   private async sendConfirmation(
     doc: ExpeditionDoc,
     given?: ExpeditionSettings,
@@ -593,7 +661,7 @@ export class ExpeditionService {
 
   private async saveMessage(
     doc: ExpeditionDoc,
-    field: 'message' | 'reminder',
+    field: 'message' | 'reminder' | 'mail',
     result: SendResult | { status: 'waiting' },
   ) {
     const value: ExpeditionMessage = { status: result.status, at: new Date() };

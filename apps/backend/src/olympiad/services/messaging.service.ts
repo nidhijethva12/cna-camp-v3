@@ -5,14 +5,25 @@ import { config } from '../../config.js';
 /** Graph API version for the WhatsApp Cloud API; Meta supports each version for about two years. */
 const GRAPH_VERSION = 'v23.0';
 
-/** Every template exists in English; other languages are optional copies with the same name. */
+/** Every template exists in English; other languages are optional copies. */
 const DEFAULT_LANGUAGE = 'en';
+
+/**
+ * A copy in another language is either the same template with that language added, or a template
+ * of its own named with the language at the end (olympiad_registration_confirmed_gujarati).
+ */
+const LANGUAGE_SUFFIX: Record<string, string> = { gu: 'gujarati' };
+
+/** Meta's codes for "the values sent do not fit this template", e.g. a value for a button whose link is fixed. */
+const VALUES_DO_NOT_FIT = new Set([131008, 132000, 132012, 132018]);
 
 export type SendStatus = 'sent' | 'failed' | 'skipped';
 export interface SendResult {
   status: SendStatus;
   providerId?: string;
   error?: string;
+  /** Meta's error code for a failed WhatsApp message. */
+  code?: number;
 }
 
 export interface TemplateMessage {
@@ -57,14 +68,49 @@ export class MessagingService {
       return { status: 'skipped' };
     }
     const language = message.language ?? DEFAULT_LANGUAGE;
+    const suffix = LANGUAGE_SUFFIX[language];
+    // The copy in the person's language first; the English template is the last resort.
+    const tries: [string, string][] =
+      language === DEFAULT_LANGUAGE
+        ? [[message.template, language]]
+        : [
+            ...(suffix
+              ? [
+                  [`${message.template}_${suffix}`, language] as [
+                    string,
+                    string,
+                  ],
+                ]
+              : []),
+            [message.template, language],
+            [message.template, DEFAULT_LANGUAGE],
+          ];
+    let result: SendResult = { status: 'failed' };
+    for (const [template, code] of tries) {
+      result = await this.sendFitting({ ...message, template }, code);
+      if (result.status !== 'failed') return result;
+      if (tries.length > 1)
+        this.log.warn(`${template} (${code}) failed: ${result.error}`);
+    }
+    return result;
+  }
+
+  /**
+   * Sends the template; when Meta says the values do not fit and a button value was sent, sends it
+   * once more without that value, for a template whose button has a fixed link.
+   */
+  private async sendFitting(
+    message: TemplateMessage,
+    language: string,
+  ): Promise<SendResult> {
     const first = await this.sendTemplate(message, language);
-    if (first.status !== 'failed' || language === DEFAULT_LANGUAGE)
+    if (
+      first.status !== 'failed' ||
+      !message.buttonParam ||
+      !VALUES_DO_NOT_FIT.has(first.code ?? 0)
+    )
       return first;
-    // The same template exists in English even when its copy in another language is missing or paused.
-    this.log.warn(
-      `${message.template} (${language}) failed: ${first.error}; sending the English one`,
-    );
-    return this.sendTemplate(message, DEFAULT_LANGUAGE);
+    return this.sendTemplate({ ...message, buttonParam: undefined }, language);
   }
 
   private async sendTemplate(
@@ -109,12 +155,20 @@ export class MessagingService {
       );
       const data = (await res.json()) as {
         messages?: { id: string }[];
-        error?: { message?: string };
+        error?: {
+          message?: string;
+          code?: number;
+          error_data?: { details?: string };
+        };
       };
       if (!res.ok || !data.messages?.[0])
         return {
           status: 'failed',
-          error: data.error?.message ?? `HTTP ${res.status}`,
+          error:
+            [data.error?.message, data.error?.error_data?.details]
+              .filter(Boolean)
+              .join(': ') || `HTTP ${res.status}`,
+          ...(data.error?.code ? { code: data.error.code } : {}),
         };
       return { status: 'sent', providerId: data.messages[0].id };
     } catch (err) {

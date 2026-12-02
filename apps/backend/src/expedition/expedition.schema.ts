@@ -13,7 +13,7 @@ export const EXPEDITION_MODELS = {
   global: 'ExpeditionGlobal',
 } as const;
 
-export const GENDERS = ['female', 'male', 'undisclosed'] as const;
+export const GENDERS = ['female', 'male'] as const;
 export type Gender = (typeof GENDERS)[number];
 
 /** How far a WhatsApp message got. "waiting": paid, but the Zoom link was not set yet. */
@@ -34,11 +34,14 @@ export interface ExpeditionDoc {
   name: string;
   /** E.164, e.g. +919825012345. One registration per number. */
   whatsapp: string;
+  /** Where the meeting date and other information are sent. */
+  email?: string;
   district: string;
   age: number;
   gender: Gender;
-  status: 'pending' | 'paid' | 'failed';
-  /** Rupees. */
+  /** "registered": confirmed without a fee, while registration is free. */
+  status: 'pending' | 'paid' | 'registered' | 'failed';
+  /** Rupees; 0 for a free registration. */
   fee: number;
   /** Every Razorpay order opened for this registration; a payment for any of them confirms it. */
   orders: string[];
@@ -52,6 +55,8 @@ export interface ExpeditionDoc {
   message?: ExpeditionMessage;
   /** The reminder on the meeting day. */
   reminder?: ExpeditionMessage;
+  /** The "you are registered" email. */
+  mail?: ExpeditionMessage;
   /** "Send again" presses from the public page, to cap them. */
   resends?: number;
   agreedAt?: Date;
@@ -71,6 +76,7 @@ export const ExpeditionSchema = new Schema<ExpeditionDoc>(
     regId: String,
     name: String,
     whatsapp: String,
+    email: String,
     district: String,
     age: Number,
     gender: String,
@@ -84,6 +90,7 @@ export const ExpeditionSchema = new Schema<ExpeditionDoc>(
     failureReason: String,
     message,
     reminder: message,
+    mail: message,
     resends: Number,
     agreedAt: Date,
     ipHash: String,

@@ -87,10 +87,11 @@ describe('WhatsApp template messages', () => {
     });
 
     expect(sent).toHaveLength(1);
+    expect(sent[0].template.name).toBe('t_gujarati');
     expect(sent[0].template.language.code).toBe('gu');
   });
 
-  it('falls back to English when the Gujarati copy is not available', async () => {
+  it('uses the same-name Gujarati copy when there is no separate Gujarati template', async () => {
     const { sent } = meta(missing, accepted);
     const result = await new MessagingService().whatsapp({
       to: '+919825012345',
@@ -99,7 +100,53 @@ describe('WhatsApp template messages', () => {
       language: 'gu',
     });
 
-    expect(sent.map((m) => m.template.language.code)).toEqual(['gu', 'en']);
+    expect(
+      sent.map((m) => [m.template.name, m.template.language.code]),
+    ).toEqual([
+      ['t_gujarati', 'gu'],
+      ['t', 'gu'],
+    ]);
+    expect(result.status).toBe('sent');
+  });
+
+  it('sends again without the button value when the template has a fixed button link', async () => {
+    const { sent } = meta(
+      {
+        ok: false,
+        body: {
+          error: {
+            code: 132000,
+            message: '(#132000) Number of parameters does not match',
+          },
+        },
+      },
+      accepted,
+    );
+    const result = await new MessagingService().whatsapp({
+      to: '+919825012345',
+      template: 't',
+      params: ['x'],
+      buttonParam: 'token',
+    });
+
+    expect(sent.map((m) => m.template.components.length)).toEqual([2, 1]);
+    expect(result.status).toBe('sent');
+  });
+
+  it('falls back to English when the Gujarati copy is not available', async () => {
+    const { sent } = meta(missing, missing, accepted);
+    const result = await new MessagingService().whatsapp({
+      to: '+919825012345',
+      template: 't',
+      params: ['x'],
+      language: 'gu',
+    });
+
+    expect(sent.map((m) => m.template.language.code)).toEqual([
+      'gu',
+      'gu',
+      'en',
+    ]);
     expect(result.status).toBe('sent');
   });
 

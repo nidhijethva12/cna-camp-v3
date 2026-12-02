@@ -198,3 +198,26 @@ export const partnerSignupEmail = (p: {
       action: { label: 'Open in the admin', href: p.adminUrl },
     },
   );
+
+/** Sent once a registration for the Sarasvati - Sindhu Darshan Yatra is confirmed. */
+export const expeditionRegisteredEmail = (p: {
+  name: string;
+  regId: string;
+  pageUrl: string;
+}) =>
+  render(
+    `You are registered: Sarasvati - Sindhu Darshan Yatra (${p.regId})`,
+    hi(p.name),
+    {
+      lines: [
+        `You are registered for the Sarasvati - Sindhu Darshan Yatra, Leh-Ladakh. Your registration ID is ${p.regId}.`,
+        'The date and time of the Zoom meeting will be announced soon. The Zoom meeting link will come to this email and on your WhatsApp number.',
+        'All information about the expedition is given in the Zoom meeting.',
+        'Please check the expedition page often for updates.',
+      ],
+      action: { label: 'Open the expedition page', href: p.pageUrl },
+      footer: {
+        text: 'Registration does not mean selection. A limited number of people will be selected for the expedition.',
+      },
+    },
+  );
