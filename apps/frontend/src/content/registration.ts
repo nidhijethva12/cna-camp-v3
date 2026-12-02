@@ -19,6 +19,7 @@ export const registrationText = {
       opens: (date: string) => `Registration opens on ${date}. Come back on that day to register.`,
       closed: "Registration is closed. Quiz links and results come on WhatsApp and the notice board.",
       toOlympiad: "Go to the Olympiad page",
+      certificate: "Everyone who registers for the Olympiad gets a Certificate of Appreciation.",
       invited: (school: string) => `${school} has started this registration. Check the details, then add the photo, Aadhaar and consent.`,
     },
     header: {
@@ -57,6 +58,8 @@ export const registrationText = {
         D: "Anyone 18+",
         E: "Teacher · Teaching in a school or retired",
       } satisfies Record<GroupId, string>,
+      /** An extra benefit of a group, shown under its summary. */
+      bonus: { D: "Bonus: every registered Group D participant gets 1 free trip inside Gujarat." } as Partial<Record<GroupId, string>>,
       warnings: {
         adultUnder18: 'Under 18? Please select "Student".',
         tooYoung: "Age is under 13 years, so you can't take part this time.",
@@ -388,6 +391,7 @@ export const registrationText = {
       opens: (date: string) => `Registration ${date} એ શરૂ થશે. એ દિવસે ફરી આવીને registration કરજો.`,
       closed: "Registration બંધ થઈ ગયું છે. Quiz ની link ને result WhatsApp ને notice board પર આવશે.",
       toOlympiad: "Olympiad page પર જાઓ",
+      certificate: "Olympiad માં register કરનાર દરેકને Certificate of Appreciation મળશે.",
       invited: (school: string) => `${school} એ આ registration શરૂ કર્યું છે. Details check કરો, પછી photo, Aadhaar ને મંજૂરી ઉમેરો.`,
     },
     header: {
@@ -426,6 +430,7 @@ export const registrationText = {
         D: "18+ કોઈ પણ",
         E: "Teacher · School માં ભણાવતા કે retired",
       } satisfies Record<GroupId, string>,
+      bonus: { D: "Bonus: Group D માં register કરનાર દરેકને Gujarat ની અંદર 1 trip free મળશે." } as Partial<Record<GroupId, string>>,
       warnings: {
         adultUnder18: '18 થી નાના હોય તો "Student" select કરો.',
         tooYoung: "Age 13 વર્ષથી ઓછી છે, એટલે આ વખતે ભાગ નહીં લઈ શકાય.",

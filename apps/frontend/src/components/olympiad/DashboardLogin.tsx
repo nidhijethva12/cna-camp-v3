@@ -9,6 +9,7 @@ import type { OlympiadLang } from "@/components/olympiad/LanguageSwitch";
 import { ArrowRight } from "@/components/ui/icons";
 import { dashboardText } from "@/content/dashboards";
 import { partnerPath } from "@/content/partnerPages";
+import { PasswordInput } from "./PasswordInput";
 
 type Kind = "school" | "ambassador";
 
@@ -56,7 +57,7 @@ export function DashboardLogin({ kind, lang }: { kind: Kind; lang: OlympiadLang 
         </label>
         <label className="grid gap-1.5">
           <span className="text-[14.5px] font-bold">{t.login.password}</span>
-          <input name="password" type="password" autoComplete="current-password" className="field" {...invalid("password")} />
+          <PasswordInput name="password" autoComplete="current-password" {...invalid("password")} />
           {err("password")}
         </label>
         <button type="submit" disabled={pending} className="btn btn-primary w-full">

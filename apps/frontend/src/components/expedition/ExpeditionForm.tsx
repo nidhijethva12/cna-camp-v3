@@ -16,6 +16,7 @@ import { Select } from "@/components/ui/Select";
 import { expedition } from "@/content/expedition";
 import type { ExpeditionState } from "@/lib/expedition";
 import { DISTRICTS } from "@/lib/olympiad/rules";
+import { Countdown } from "./Countdown";
 import { ExpeditionDone } from "./ExpeditionDone";
 
 const RECEIPT_KEY = "expedition-receipt";
@@ -23,7 +24,7 @@ const CONFIRM_EVERY_MS = 3000;
 const CONFIRM_FOR_MS = 90_000;
 const districtOptions = DISTRICTS.map(([name]) => ({ value: name, label: name }));
 
-const blank = { name: "", whatsapp: "", district: "", age: "", gender: "", agree: false };
+const blank = { name: "", whatsapp: "", email: "", district: "", age: "", gender: "", agree: false };
 type Values = typeof blank;
 type Errors = Partial<Record<ExpeditionField, string>>;
 
@@ -32,6 +33,7 @@ function check(v: Values, minAge: number): Errors {
   const errors: Errors = {};
   if (v.name.trim().length < 3) errors.name = "Enter your full name.";
   if (!/^[6-9]\d{9}$/.test(v.whatsapp)) errors.whatsapp = "Enter a 10 digit mobile number.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) errors.email = "Enter an email like name@example.com.";
   if (!v.district) errors.district = "Choose your district.";
   const age = Number(v.age);
   if (!v.age || !Number.isInteger(age) || age < 1 || age > 90) errors.age = "Enter your age.";
@@ -47,14 +49,9 @@ function check(v: Values, minAge: number): Errors {
  */
 export function ExpeditionForm({
   state,
-  opens,
-  closes,
   payee,
 }: {
   state: ExpeditionState;
-  /** "29 November 2026, 6:06 PM" and the closing time, in India time. */
-  opens: string;
-  closes: string;
   /** Who the fee is paid to, shown on the payment step. */
   payee: string;
 }) {
@@ -69,7 +66,6 @@ export function ExpeditionForm({
   const [paying, setPaying] = useState<"idle" | "open" | "confirming">("idle");
   const [receipt, setReceipt] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const fee = `Rs ${state.fee}`;
 
   // A reload right after paying comes back to the registration ID, not to an empty form.
   useEffect(() => {
@@ -150,6 +146,7 @@ export function ExpeditionForm({
         if (!result.alreadyRegistered) setMessage(result.message);
         return;
       }
+      if (result.receiptToken) return done(result.receiptToken);
       setOrder(result);
       if (result.order) pay(result);
     });
@@ -173,10 +170,11 @@ export function ExpeditionForm({
     return (
       <Panel>
         <p className="display h-sub">Registration opens soon</p>
-        <p className="mt-2 text-muted">
-          Registration opens on <b className="text-dark">{opens}</b>. The form will show here at that minute.
-        </p>
-        <Countdown to={state.opensAt} onZero={() => router.refresh()} />
+        <p className="mt-2 text-muted">The form will show here when registration opens. Please check this page often.</p>
+        {/* Nothing is shown; it only refreshes the page at the opening minute. */}
+        <div hidden>
+          <Countdown to={state.opensAt} label="Time until registration opens" onZero={() => router.refresh()} />
+        </div>
       </Panel>
     );
   }
@@ -184,7 +182,7 @@ export function ExpeditionForm({
     return (
       <Panel>
         <p className="display h-sub">Registration closed</p>
-        <p className="mt-2 text-muted">Registration for the Zoom meeting closed on {closes}.</p>
+        <p className="mt-2 text-muted">Registration for the Zoom meeting is closed.</p>
       </Panel>
     );
   }
@@ -287,8 +285,24 @@ export function ExpeditionForm({
               {...aria("whatsapp")}
             />
           </span>
-          <span className="mt-1.5 block text-[13px] text-muted">The Zoom link goes to this number.</span>
           {error("whatsapp")}
+        </label>
+
+        <label className="block">
+          <Label>Email</Label>
+          <input
+            required
+            value={values.email}
+            onChange={(e) => set("email", e.target.value)}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={120}
+            className="field mt-2"
+            {...aria("email")}
+          />
+          <span className="mt-1.5 block text-[13px] text-muted">The meeting date and link come to this email.</span>
+          {error("email")}
         </label>
 
         {already && (
@@ -335,7 +349,7 @@ export function ExpeditionForm({
             Gender
             <Star />
           </legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {expedition.form.genders.map(([value, text]) => (
               <label
                 key={value}
@@ -380,7 +394,7 @@ export function ExpeditionForm({
       )}
 
       <button type="submit" disabled={pending} className="btn btn-primary mt-5 w-full">
-        {pending ? "Saving…" : `Register and pay ${fee}`}
+        {pending ? "Saving…" : state.fee ? `Register and pay Rs ${state.fee}` : "Register now"}
         <ArrowRight />
       </button>
       <p className="mt-3 text-center text-[13px] text-muted">{expedition.form.privacy}</p>
@@ -404,46 +418,5 @@ function Label({ children }: { children: ReactNode }) {
       {children}
       <Star />
     </span>
-  );
-}
-
-/** Days, hours, minutes and seconds to the opening minute; refreshes the page when it arrives. */
-function Countdown({ to, onZero }: { to: string; onZero: () => void }) {
-  const target = Date.parse(to);
-  const [left, setLeft] = useState<number | null>(null);
-  const fired = useRef(false);
-
-  useEffect(() => {
-    const tick = () => {
-      const ms = target - Date.now();
-      setLeft(Math.max(0, ms));
-      if (ms <= 0 && !fired.current) {
-        fired.current = true;
-        onZero();
-      }
-    };
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `onZero` is a fresh function on every render
-  }, [target]);
-
-  if (left === null) return null;
-  const total = Math.floor(left / 1000);
-  const parts: [number, string][] = [
-    [Math.floor(total / 86400), "days"],
-    [Math.floor((total % 86400) / 3600), "hours"],
-    [Math.floor((total % 3600) / 60), "min"],
-    [total % 60, "sec"],
-  ];
-  return (
-    <div className="mt-5 grid grid-cols-4 gap-2 text-center" role="timer" aria-label="Time until registration opens">
-      {parts.map(([n, unit]) => (
-        <div key={unit} className="rounded-card bg-soft px-2 py-3">
-          <p className="font-display text-[26px] font-extrabold tabular-nums">{String(n).padStart(2, "0")}</p>
-          <p className="text-[12.5px] text-muted">{unit}</p>
-        </div>
-      ))}
-    </div>
   );
 }

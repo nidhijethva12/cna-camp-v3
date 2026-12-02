@@ -784,3 +784,96 @@
   letter-spacing: 0;
   line-height: 1.3;
 }
+
+/* Sarasvati - Sindhu Darshan Yatra page: hero slides, entrance of the hero text, button glow and the photo strip. */
+.exp-slide {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.exp-slide.is-on {
+  opacity: 1;
+}
+.exp-strip-track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  padding-inline: 20px;
+}
+@keyframes exp-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+@keyframes exp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes exp-glow {
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-primary) 0%, transparent);
+  }
+}
+@keyframes exp-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes exp-bob {
+  50% {
+    transform: translateY(6px);
+  }
+}
+@keyframes exp-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes exp-pulse {
+  70% {
+    box-shadow: 0 0 0 16px color-mix(in srgb, var(--color-secondary) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-secondary) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exp-bob {
+    animation: exp-bob 1.8s ease-in-out infinite;
+  }
+  .exp-float {
+    animation: exp-float 6s ease-in-out infinite;
+  }
+  .exp-pulse {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-secondary) 60%, transparent);
+    animation: exp-pulse 2.4s ease-out infinite;
+  }
+  .exp-slide.is-on img {
+    animation: exp-zoom 7s ease-out both;
+  }
+  .exp-rise {
+    animation: exp-rise 0.7s ease-out both;
+  }
+  .exp-glow {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 55%, transparent);
+    animation: exp-glow 2.2s ease-out infinite;
+  }
+  .exp-dot {
+    animation: exp-dot 1.4s ease-in-out infinite;
+  }
+  .exp-strip-track {
+    animation: var(--animate-film-roll);
+  }
+  .exp-strip:hover .exp-strip-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-strip {
+    overflow-x: auto;
+  }
+}

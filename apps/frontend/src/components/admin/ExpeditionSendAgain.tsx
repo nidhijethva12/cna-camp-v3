@@ -10,8 +10,8 @@ export function ExpeditionSendAgain() {
   const [busy, setBusy] = useState(false);
 
   if (!id) return null;
-  if (person.status !== "paid") {
-    return <p className="cna-pay cna-pay--note">The fee is not paid, so this person has not been sent the Zoom link.</p>;
+  if (person.status !== "paid" && person.status !== "registered") {
+    return <p className="cna-pay cna-pay--note">This registration is not complete, so this person has not been sent the Zoom link.</p>;
   }
 
   const send = async () => {

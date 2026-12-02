@@ -8,6 +8,7 @@ const notFound = () => new Response(null, { status: 404, headers: privateHeaders
 const STATUS = [
   { label: "Not paid", value: "pending" },
   { label: "Paid", value: "paid" },
+  { label: "Registered (free)", value: "registered" },
   { label: "Payment failed", value: "failed" },
 ];
 const GENDER = [
@@ -17,7 +18,7 @@ const GENDER = [
 ];
 const MESSAGE = [
   { label: "Waiting for the Zoom link", value: "waiting" },
-  { label: "WhatsApp not set up", value: "skipped" },
+  { label: "Not set up on the server", value: "skipped" },
   { label: "Sent", value: "sent" },
   { label: "Delivered", value: "delivered" },
   { label: "Read", value: "read" },
@@ -25,7 +26,7 @@ const MESSAGE = [
 ];
 const label = (options: { label: string; value: string }[], value?: string | null) => options.find((o) => o.value === value)?.label ?? "";
 
-const SEARCHABLE = ["regId", "name", "whatsapp", "district", "razorpayPaymentId"];
+const SEARCHABLE = ["regId", "name", "whatsapp", "email", "district", "razorpayPaymentId"];
 
 /** A WhatsApp message's progress, as the site saved it. */
 const message = (name: string, title: string): Field => ({
@@ -73,6 +74,7 @@ const exportCsv: PayloadHandler = async (req) => {
       "Registration ID",
       "Name",
       "WhatsApp (+91)",
+      "Email",
       "District",
       "Age",
       "Gender",
@@ -90,6 +92,7 @@ const exportCsv: PayloadHandler = async (req) => {
       d.name,
       // Ten digits, so a spreadsheet neither reads the number as a formula nor rounds it.
       d.whatsapp?.replace(/^\+91/, ""),
+      d.email,
       d.district,
       d.age,
       label(GENDER, d.gender),
@@ -144,7 +147,7 @@ export const ExpeditionRegistrations: CollectionConfig = {
     hidden: hiddenFromAuthors,
     group: "Sindhu Darshan Yatra",
     useAsTitle: "name",
-    defaultColumns: ["regId", "name", "whatsapp", "district", "age", "status", "paidAt"],
+    defaultColumns: ["regId", "name", "whatsapp", "email", "district", "age", "status", "paidAt"],
     listSearchableFields: SEARCHABLE,
     description: "Everyone who filled the form. “Paid” people get the Zoom link on WhatsApp.",
     components: { beforeListTable: ["@/components/admin/ExpeditionTools#ExpeditionTools"] },
@@ -154,7 +157,7 @@ export const ExpeditionRegistrations: CollectionConfig = {
     read: canManageRecords,
     update: () => false,
     // A paid registration is the record of money received and stays. An Admin may clear ones nobody paid.
-    delete: ({ req }) => (roleOf(req.user) === "admin" ? { status: { not_equals: "paid" } } : false),
+    delete: ({ req }) => (roleOf(req.user) === "admin" ? { status: { not_in: ["paid", "registered"] } } : false),
   },
   defaultSort: "-createdAt",
   endpoints: [
@@ -177,6 +180,7 @@ export const ExpeditionRegistrations: CollectionConfig = {
       fields: [
         { name: "name", type: "text" },
         { name: "whatsapp", label: "WhatsApp number", type: "text", unique: true },
+        { name: "email", type: "text", index: true },
       ],
     },
     {
@@ -195,6 +199,7 @@ export const ExpeditionRegistrations: CollectionConfig = {
         { name: "razorpayOrderId", label: "Razorpay order ID", type: "text" },
       ],
     },
+    message("mail", "Registration email"),
     message("message", "Zoom link message (WhatsApp)"),
     message("reminder", "Meeting-day reminder (WhatsApp)"),
     { name: "failureReason", label: "Why the payment failed", type: "text" },

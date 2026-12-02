@@ -34,7 +34,13 @@ export const getExpeditionState = cache(async (): Promise<ExpeditionState> => {
           : now > Date.parse(closesAt)
             ? "closed"
             : "open";
-  return { phase, opensAt, closesAt, fee: whole(doc.fee, expeditionDefaults.fee), minAge: whole(doc.minAge, expeditionDefaults.minAge) };
+  return {
+    phase,
+    opensAt,
+    closesAt, // 0 means registration is free: no payment opens and the page says nothing about a fee.
+    fee: typeof doc.fee === "number" && Number.isInteger(doc.fee) && doc.fee >= 0 ? doc.fee : expeditionDefaults.fee,
+    minAge: whole(doc.minAge, expeditionDefaults.minAge),
+  };
 });
 
 const istLong = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });

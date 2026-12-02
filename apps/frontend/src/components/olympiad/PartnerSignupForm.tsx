@@ -13,7 +13,16 @@ import { Honeypot, Turnstile } from "./Turnstile";
 const initial: SignupState = { status: "idle" };
 
 /** The School Partner or Ambassador sign-up card; on success it explains what happens next. */
-export function PartnerSignupForm({ kind, lang }: { kind: PartnerKind; lang: OlympiadLang }) {
+export function PartnerSignupForm({
+  kind,
+  lang,
+  phone,
+}: {
+  kind: PartnerKind;
+  lang: OlympiadLang;
+  /** The CNA number to call for a quick approval, from the site settings. */
+  phone: { number: string; href: string };
+}) {
   const t = partnerPageText[lang];
   const k = t[kind];
   const [state, action, pending] = useActionState(signupPartner, initial);
@@ -31,6 +40,14 @@ export function PartnerSignupForm({ kind, lang }: { kind: PartnerKind; lang: Oly
           {approved ? t.done.approvedTitle(state.data.firstName) : t.done.waitingTitle(state.data.firstName)}
         </h2>
         <p className="max-w-[44ch] text-[15.5px] text-muted">{approved ? t.done.approvedText : t.done.waitingText}</p>
+        {!approved && (
+          <p className="mt-1 rounded-card bg-primary-soft px-4 py-3 text-[16px] font-bold">
+            {t.done.fastApproval}{" "}
+            <a href={phone.href} className="whitespace-nowrap text-primary underline">
+              {phone.number}
+            </a>
+          </p>
+        )}
         {approved && (
           <Link href={dashboardPath[kind]} className="btn btn-primary mt-1">
             {t.logIn} <ArrowRight />
@@ -44,20 +61,36 @@ export function PartnerSignupForm({ kind, lang }: { kind: PartnerKind; lang: Oly
   const text = (
     f: SignupField,
     label: string,
-    opts: { type?: "text" | "tel" | "email"; placeholder?: string; hint?: string; max?: number } = {},
+    opts: {
+      type?: "text" | "tel" | "email";
+      placeholder?: string;
+      hint?: string;
+      max?: number;
+      /** Shown fixed in front of the box, e.g. "+91". */ prefix?: string;
+    } = {},
   ) => (
     <Field id={`${id}-${f}`} label={label} error={err(f)} hint={opts.hint}>
-      <input
-        id={`${id}-${f}`}
-        name={f}
-        type={opts.type ?? "text"}
-        inputMode={opts.type === "tel" ? "numeric" : undefined}
-        maxLength={opts.max ?? 120}
-        defaultValue={v[f]}
-        placeholder={opts.placeholder}
-        aria-invalid={err(f) ? true : undefined}
-        className={`field ${err(f) ? "border-danger" : ""}`}
-      />
+      <span className="flex">
+        {opts.prefix && (
+          <span
+            aria-hidden="true"
+            className={`field flex w-auto shrink-0 items-center rounded-r-none border-r-0 bg-soft text-muted ${err(f) ? "border-danger" : ""}`}
+          >
+            {opts.prefix}
+          </span>
+        )}
+        <input
+          id={`${id}-${f}`}
+          name={f}
+          type={opts.type ?? "text"}
+          inputMode={opts.type === "tel" ? "numeric" : undefined}
+          maxLength={opts.max ?? 120}
+          defaultValue={opts.prefix ? v[f]?.replace(/^\+?91(?=\d{10}$)/, "") : v[f]}
+          placeholder={opts.placeholder}
+          aria-invalid={err(f) ? true : undefined}
+          className={`field min-w-0 flex-1 ${opts.prefix ? "rounded-l-none" : ""} ${err(f) ? "border-danger" : ""}`}
+        />
+      </span>
     </Field>
   );
   const select = (f: SignupField, label: string, options: { value: string; label: string }[]) => (
@@ -101,7 +134,8 @@ export function PartnerSignupForm({ kind, lang }: { kind: PartnerKind; lang: Oly
             {text("coordinatorWhatsapp", t.school.fields.coordinatorWhatsapp, {
               type: "tel",
               placeholder: t.school.placeholders.coordinatorWhatsapp,
-              max: 14,
+              max: 10,
+              prefix: "+91",
             })}
           </div>
           {text("email", t.school.fields.email, { type: "email", placeholder: t.school.placeholders.email, hint: t.school.emailHint })}
@@ -110,7 +144,12 @@ export function PartnerSignupForm({ kind, lang }: { kind: PartnerKind; lang: Oly
         <>
           {text("name", t.ambassador.fields.name, { placeholder: t.ambassador.placeholders.name })}
           <div className="grid gap-4 sm:grid-cols-2">
-            {text("whatsapp", t.ambassador.fields.whatsapp, { type: "tel", placeholder: t.ambassador.placeholders.whatsapp, max: 14 })}
+            {text("whatsapp", t.ambassador.fields.whatsapp, {
+              type: "tel",
+              placeholder: t.ambassador.placeholders.whatsapp,
+              max: 10,
+              prefix: "+91",
+            })}
             {text("city", t.ambassador.fields.city, { placeholder: t.ambassador.placeholders.city })}
             {select(
               "role",
@@ -131,7 +170,12 @@ export function PartnerSignupForm({ kind, lang }: { kind: PartnerKind; lang: Oly
             className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
             aria-invalid={err("consent") ? true : undefined}
           />
-          <span>{k.consent}</span>
+          <span>
+            {k.consent}
+            <span aria-hidden="true" className="ml-0.5 text-danger">
+              *
+            </span>
+          </span>
         </label>
         {err("consent") && <span className="mt-1.5 block text-[13px] font-medium text-danger">{err("consent")}</span>}
       </div>
@@ -148,6 +192,9 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
     <div className="grid min-w-0 content-start gap-1.5" {...(error ? { "data-bad": true } : {})}>
       <label htmlFor={id} className="text-[14.5px] font-bold text-primary">
         {label}
+        <span aria-hidden="true" className="ml-0.5 text-danger">
+          *
+        </span>
       </label>
       {children}
       {hint && <span className="text-[13px] text-muted">{hint}</span>}

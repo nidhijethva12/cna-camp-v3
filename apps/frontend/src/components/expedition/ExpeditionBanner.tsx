@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import { expedition } from "@/content/expedition";
-import { formatIstShort, getExpeditionState } from "@/lib/expedition";
+import { getExpeditionState } from "@/lib/expedition";
 
 /**
  * The Sarasvati - Sindhu Darshan Yatra on the home page and the trips page: what it is, when
@@ -11,8 +11,7 @@ import { formatIstShort, getExpeditionState } from "@/lib/expedition";
 export async function ExpeditionBanner({ className = "" }: { className?: string }) {
   const state = await getExpeditionState();
   if (state.phase === "closed") return null;
-  // These pages are rebuilt only every hour, so the line gives both dates instead of "opens" or "open now".
-  const when = `Registration: ${formatIstShort(state.opensAt)} to ${formatIstShort(state.closesAt)}`;
+  const when = "Registration open";
 
   return (
     <section className={`wrap ${className}`} aria-labelledby="expedition-banner-title">
@@ -28,7 +27,7 @@ export async function ExpeditionBanner({ className = "" }: { className?: string 
             <p className="mt-4 inline-block rounded-full bg-light/12 px-4 py-1.5 font-display text-[14px] font-bold">{when}</p>
           </div>
           <Link href={expedition.path} className="btn btn-primary shrink-0 self-start md:self-center">
-            Register · Rs {state.fee} <ArrowRight />
+            {state.fee ? `Register · Rs ${state.fee}` : "Register now"} <ArrowRight />
           </Link>
         </div>
       </div>

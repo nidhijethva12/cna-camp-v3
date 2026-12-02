@@ -5,6 +5,7 @@ import { useActionState, useId } from "react";
 import { setPartnerPassword, type PasswordState } from "@/actions/olympiad/partner";
 import { ArrowRight, CheckCircle } from "@/components/ui/icons";
 import { dashboardPath } from "@/content/partnerPages";
+import { PasswordInput } from "./PasswordInput";
 
 const initial: PasswordState = { status: "idle" };
 
@@ -45,14 +46,24 @@ export function SetPasswordForm({ token }: { token: string }) {
         </p>
       )}
       <label className="grid gap-1.5">
-        <span className="text-[14.5px] font-bold">New password</span>
-        <input name="password" type="password" autoComplete="new-password" maxLength={200} className="field" {...invalid("password")} />
+        <span className="text-[14.5px] font-bold">
+          New password
+          <span aria-hidden="true" className="ml-0.5 text-danger">
+            *
+          </span>
+        </span>
+        <PasswordInput name="password" autoComplete="new-password" maxLength={200} required {...invalid("password")} />
         <span className="text-[13px] text-muted">At least 10 characters, with letters and numbers.</span>
         {err("password")}
       </label>
       <label className="grid gap-1.5">
-        <span className="text-[14.5px] font-bold">Type it again</span>
-        <input name="confirm" type="password" autoComplete="new-password" maxLength={200} className="field" {...invalid("confirm")} />
+        <span className="text-[14.5px] font-bold">
+          Type it again
+          <span aria-hidden="true" className="ml-0.5 text-danger">
+            *
+          </span>
+        </span>
+        <PasswordInput name="confirm" autoComplete="new-password" maxLength={200} required {...invalid("confirm")} />
         {err("confirm")}
       </label>
       <button type="submit" disabled={pending} className="btn btn-primary w-full">

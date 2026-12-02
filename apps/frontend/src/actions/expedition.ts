@@ -3,11 +3,12 @@
 import type { CheckoutOrder } from "@/actions/olympiad/register";
 import { callBackend } from "@/lib/olympiad/backend";
 
-export type ExpeditionField = "name" | "whatsapp" | "district" | "age" | "gender" | "agree";
+export type ExpeditionField = "name" | "whatsapp" | "email" | "district" | "age" | "gender" | "agree";
 
 export interface ExpeditionFormInput {
   name: string;
   whatsapp: string;
+  email: string;
   district: string;
   age: string;
   gender: string;
@@ -22,6 +23,8 @@ export interface ExpeditionOrder {
   fee: number;
   order: CheckoutOrder;
   prefill: { name: string; email: string; contact: string };
+  /** Set when registration is free: the form alone confirms it, and this opens the thank-you screen. */
+  receiptToken: string | null;
 }
 
 export type ExpeditionRegisterResult =
@@ -34,6 +37,7 @@ export async function registerForExpedition(input: ExpeditionFormInput): Promise
     body: {
       name: String(input.name).slice(0, 80),
       whatsapp: String(input.whatsapp).slice(0, 20),
+      email: String(input.email).slice(0, 120),
       district: String(input.district).slice(0, 60),
       age: Number(input.age),
       gender: String(input.gender).slice(0, 20),
@@ -43,8 +47,8 @@ export async function registerForExpedition(input: ExpeditionFormInput): Promise
     },
   });
   if (result.ok) {
-    const { name, fee, order, prefill } = result.data;
-    return { ok: true, name, fee, order, prefill };
+    const { name, fee, order, prefill, receiptToken } = result.data;
+    return { ok: true, name, fee, order, prefill, receiptToken: receiptToken ?? null };
   }
   return { ok: false, message: result.message, fieldErrors: result.fieldErrors, alreadyRegistered: result.status === 409 };
 }
@@ -71,6 +75,7 @@ export interface ExpeditionReceipt {
   regId: string;
   name: string;
   whatsapp: string;
+  email: string;
   district: string;
   age: number;
   gender: string;

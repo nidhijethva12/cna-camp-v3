@@ -1,3 +1,4 @@
+import { OurAmbassadors } from "@/components/home/OurAmbassadors";
 import { ExpeditionBanner } from "@/components/expedition/ExpeditionBanner";
 import type { Metadata } from "next";
 import { Audiences } from "@/components/home/Audiences";
@@ -91,6 +92,7 @@ export default async function HomePage() {
       <Audiences content={home.audiences} />
       <WhyCna content={home.why} />
       <Reviews reviews={reviews} />
+      <OurAmbassadors />
       <Filmstrip content={home.gallery} />
       <FaqEnquiry faqs={faqs} />
       <JsonLd data={websiteLd} />

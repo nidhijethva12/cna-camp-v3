@@ -56,7 +56,15 @@ export const ExpeditionSettings: GlobalConfig = {
     {
       type: "row",
       fields: [
-        { name: "fee", label: "Registration fee (₹)", type: "number", required: true, min: 1, defaultValue: 108 },
+        {
+          name: "fee",
+          label: "Registration fee (₹)",
+          type: "number",
+          required: true,
+          min: 0,
+          defaultValue: 0,
+          admin: { description: "0 makes registration free: no payment opens and the page does not mention a fee." },
+        },
         { name: "minAge", label: "Minimum age", type: "number", required: true, min: 1, max: 90, defaultValue: 18 },
       ],
     },

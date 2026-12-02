@@ -1,6 +1,48 @@
 // Credits for photos CNA does not own: Creative Commons place photos and Unsplash photos.
 export const photoCredits = [
   {
+    slot: "sarasvati-sindhu-darshan-yatra",
+    title: "An expedition team beside a mountain lake in Ladakh",
+    creator: "Nitin Mishra",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/qTlG8nwLuFA",
+  },
+  {
+    slot: "sarasvati-sindhu-darshan-yatra",
+    title: "Two people on a winding road beside a lake",
+    creator: "Nitin Mishra",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/bJkex6FyhbI",
+  },
+  {
+    slot: "sarasvati-sindhu-darshan-yatra",
+    title: "An expedition on a mountain road in the Himalaya",
+    creator: "Joshi Milestoner",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/ja9YdTO_yTM",
+  },
+  {
+    slot: "sarasvati-sindhu-darshan-yatra",
+    title: "An expedition on a winding mountain road",
+    creator: "Joshi Milestoner",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/89C8p1hRjh8",
+  },
+  {
+    slot: "sarasvati-sindhu-darshan-yatra",
+    title: "An expedition on a road through a Himalayan valley",
+    creator: "Joshi Milestoner",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/EJ2ipoMfrUQ",
+  },
+  {
+    slot: "sarasvati-sindhu-darshan-yatra",
+    title: "An expedition halt on the shore of Pangong lake",
+    creator: "Vamshi Vangapally",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/fH-BSvYeX5g",
+  },
+  {
     slot: "statue-of-unity",
     title: "Statue of Unity trip from Rajkot: the statue standing above the Narmada river",
     creator: "Basavaraj M",
@@ -187,7 +229,7 @@ export const photoCredits = [
     title: "Stupas and mountains in Ladakh",
     creator: "Nitin Mishra",
     license: "Unsplash License",
-    source: "https://unsplash.com/",
+    source: "https://unsplash.com/photos/uv73Echkhfw",
   },
   {
     slot: "manali-snow-camp",

@@ -8,6 +8,7 @@ import { PartnerSignupForm } from "@/components/olympiad/PartnerSignupForm";
 import { FileText, GraduationCap, Megaphone, ShieldCheck, Trophy, UserCircleCheck, UsersThree } from "@/components/ui/icons";
 import { dashboardPath, partnerPageText, partnerPath, type PartnerKind } from "@/content/partnerPages";
 import { registrationPath } from "@/content/registration";
+import { getSiteSettings } from "@/lib/content";
 import { olympiadApiLive } from "@/lib/olympiad";
 
 const gujarati = Noto_Sans_Gujarati({ subsets: ["gujarati"], variable: "--font-gujarati", display: "swap" });
@@ -32,8 +33,9 @@ export function partnerMetadata(kind: PartnerKind, lang: OlympiadLang): Metadata
 }
 
 /** "Register your school" / "Become an Ambassador": how it works, the sign-up form and what the dashboard looks like. */
-export function PartnerPage({ kind, lang }: { kind: PartnerKind; lang: OlympiadLang }) {
+export async function PartnerPage({ kind, lang }: { kind: PartnerKind; lang: OlympiadLang }) {
   if (!olympiadApiLive) notFound();
+  const contact = await getSiteSettings();
   const t = partnerPageText[lang];
   const k = t[kind];
   const icons = stepIcons[kind];
@@ -87,7 +89,7 @@ export function PartnerPage({ kind, lang }: { kind: PartnerKind; lang: OlympiadL
             </p>
           </div>
           {kind === "school" ? (
-            <PartnerSignupForm kind={kind} lang={lang} />
+            <PartnerSignupForm kind={kind} lang={lang} phone={{ number: contact.phone, href: contact.phoneHref }} />
           ) : (
             <div className="grid gap-3 rounded-card border border-t-4 border-line border-t-primary bg-light p-6 shadow-card sm:p-7">
               <h2 className="font-display text-[22px] font-extrabold">{t.ambassador.join.title}</h2>

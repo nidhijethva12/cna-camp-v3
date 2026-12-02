@@ -97,9 +97,10 @@ const en = {
   choose: "Choose",
   sending: "Sending…",
   done: {
-    waitingTitle: (name: string) => `Thank you, ${name}!`,
+    waitingTitle: (name: string) => `Thank you for submitting, ${name}!`,
     waitingText:
       "Your sign-up is with the CNA team. Once it is approved (usually within 2 working days), you get an email from info@cnacamp.com with your code and a link to choose your dashboard password.",
+    fastApproval: "For fast approval, call",
     approvedTitle: (name: string) => `${name}, you are already approved`,
     approvedText:
       'Log in to your dashboard with your email. If you don\'t have a password yet, use "Forgot your password?" on the login page.',
@@ -207,9 +208,10 @@ const gu: PartnerPageText = {
   choose: "Select કરો",
   sending: "મોકલાય છે…",
   done: {
-    waitingTitle: (name) => `આભાર, ${name}!`,
+    waitingTitle: (name) => `Submit કરવા બદલ આભાર, ${name}!`,
     waitingText:
       "તમારું sign-up CNA team પાસે પહોંચી ગયું છે. Approve થાય (સામાન્ય રીતે 2 working days માં) એટલે info@cnacamp.com પરથી email આવશે, જેમાં તમારો code ને dashboard password રાખવાની link હશે.",
+    fastApproval: "ઝડપી approval માટે call કરો",
     approvedTitle: (name) => `${name}, તમને approval મળી ગયું છે`,
     approvedText: 'તમારા email થી dashboard માં login કરો. Password ન હોય તો login page પર "Forgot your password?" વાપરો.',
   },

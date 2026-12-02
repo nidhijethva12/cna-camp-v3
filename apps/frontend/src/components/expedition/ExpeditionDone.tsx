@@ -85,10 +85,12 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
   const rows: [string, string][] = [
     ["Name", r.name],
     ["WhatsApp number", phone(r.whatsapp)],
+    ["Email", r.email],
     ["District", r.district],
     ["Age", String(r.age)],
     ["Gender", GENDERS[r.gender] ?? ""],
   ];
+  const free = r.fee === 0;
   const payment: [string, string][] = [
     ["Amount", `Rs ${r.fee}`],
     ["Paid by", "Online (Razorpay)"],
@@ -112,8 +114,8 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
         {r.regId}
       </p>
       <p className="max-w-[46ch] text-muted">
-        {r.zoomLink ? "The Zoom meeting link has been sent" : "The Zoom meeting link will be sent"} to your WhatsApp number{" "}
-        <b className="text-dark">{phone(r.whatsapp)}</b>. Meeting: {expedition.meeting.long}. Please join on time.
+        A confirmation is sent to your email <b className="[overflow-wrap:anywhere] text-dark">{r.email}</b>. The Zoom meeting date will be
+        announced soon, and the link will come to that email. All information is given in the meeting.
       </p>
       {r.zoomLink && (
         <a href={r.zoomLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
@@ -121,7 +123,7 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
         </a>
       )}
       <button type="button" onClick={download} disabled={making} className="btn btn-primary mt-1">
-        <FileText /> {making ? "Making the PDF…" : "Download receipt (PDF)"}
+        <FileText /> {making ? "Making the PDF…" : free ? "Download confirmation (PDF)" : "Download receipt (PDF)"}
       </button>
       {failed && (
         <p role="alert" className="text-[14px] text-danger">
@@ -129,7 +131,7 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
         </p>
       )}
       <p className="max-w-[46ch] text-[13.5px] text-muted">
-        Did not get the WhatsApp message in 10 minutes? Check the number and{" "}
+        The Zoom link also comes on WhatsApp once it is ready. Not received? Check the number and{" "}
         <button type="button" onClick={sendAgain} disabled={pending} className="font-bold text-primary underline disabled:opacity-50">
           {pending ? "sending…" : "send again"}
         </button>
@@ -155,7 +157,9 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
 
           <div className="mt-4 flex items-baseline justify-between gap-4">
             <p className="font-display text-[13px] font-bold tracking-[0.08em] text-primary uppercase">{expedition.name}</p>
-            <p className="font-display text-[13px] font-bold tracking-[0.12em] text-primary uppercase">Registration receipt</p>
+            <p className="font-display text-[13px] font-bold tracking-[0.12em] text-primary uppercase">
+              {free ? "Registration confirmation" : "Registration receipt"}
+            </p>
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-6 rounded-card bg-soft px-5 py-4">
@@ -167,15 +171,12 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
               <p className="text-[12px] text-muted">Issued</p>
               <p className="font-semibold">{istDateTime(r.paidAt)}</p>
               <p className="mt-1 inline-block rounded-full bg-success/12 px-3 py-0.5 font-display text-[13px] font-bold text-success">
-                Paid · Rs {r.fee}
+                {free ? "Registered" : `Paid · Rs ${r.fee}`}
               </p>
             </div>
           </div>
 
-          {[
-            ["Participant", rows],
-            ["Payment", payment],
-          ].map(([title, list]) => (
+          {[["Participant", rows], ...(free ? [] : [["Payment", payment]])].map(([title, list]) => (
             <div key={title as string} className="mt-5">
               <p className="font-display text-[15px] font-extrabold">{title as string}</p>
               <dl className="mt-1.5 border-t border-line">
@@ -191,15 +192,15 @@ export function ExpeditionDone({ receiptToken, payee }: { receiptToken: string; 
 
           <div className="mt-6 rounded-card border-2 border-success/40 px-5 py-4">
             <p className="font-display text-[15px] font-extrabold">Zoom meeting</p>
-            <p className="mt-1">{expedition.meeting.long} (IST)</p>
+            <p className="mt-1">Date and time: to be announced soon</p>
             <p className="mt-1 text-[13px] text-muted">
-              The meeting link is sent on WhatsApp to {phone(r.whatsapp)}. All details of the expedition are shared only in this meeting.
+              The meeting details will come to your email {r.email}. All information about the expedition is given only in this meeting.
             </p>
           </div>
 
           <p className="mt-6 border-t border-line pt-3 text-[12px] text-muted">
-            This is a receipt for the registration fee only. Registration does not mean selection; a limited number of people will be
-            selected for the expedition.
+            {free ? "This confirms your registration for the Zoom meeting." : "This is a receipt for the registration fee only."}{" "}
+            Registration does not mean selection; a limited number of people will be selected for the expedition.
           </p>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { Noto_Sans_Gujarati } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RegistrationForm } from "@/components/olympiad/RegistrationForm";
-import { ArrowLeft } from "@/components/ui/icons";
+import { ArrowLeft, SealCheck } from "@/components/ui/icons";
 import { registrationPath, registrationText, type RegLang } from "@/content/registration";
 import { getSiteSettings } from "@/lib/content";
 import { olympiadApiLive } from "@/lib/olympiad";
@@ -116,6 +116,13 @@ export async function RegisterPage({
                 the office{staff.canRecordPayments ? " and you mark it as paid." : " and an Admin marks it as paid."}
               </p>
             )}
+            <p
+              className="mb-4 flex items-start gap-2.5 rounded-card border border-success/30 bg-success/10 px-4 py-3 text-[15px] font-semibold"
+              lang={lang}
+            >
+              <SealCheck className="mt-0.5 shrink-0 text-[19px] text-success" />
+              {t.certificate}
+            </p>
             {invited && (
               <p className="mb-4 rounded-card border border-primary/25 bg-primary-soft px-4 py-3 text-[15px]" lang={lang}>
                 {t.invited(invited.schoolName)}

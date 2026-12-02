@@ -11,6 +11,8 @@ import { Check as CheckBase } from "@phosphor-icons/react/dist/ssr/Check";
 import { CheckCircle as CheckCircleBase } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 import { Clock as ClockBase } from "@phosphor-icons/react/dist/ssr/Clock";
 import { Envelope as EnvelopeBase } from "@phosphor-icons/react/dist/ssr/Envelope";
+import { Eye as EyeBase } from "@phosphor-icons/react/dist/ssr/Eye";
+import { EyeSlash as EyeSlashBase } from "@phosphor-icons/react/dist/ssr/EyeSlash";
 import { FileText as FileTextBase } from "@phosphor-icons/react/dist/ssr/FileText";
 import { Fire as FireBase } from "@phosphor-icons/react/dist/ssr/Fire";
 import { Gauge as GaugeBase } from "@phosphor-icons/react/dist/ssr/Gauge";
@@ -53,6 +55,8 @@ function decorative(Base: PhosphorIcon, { className: baseClass, ...defaults }: I
 
 export const ArrowRight = /* @__PURE__ */ decorative(ArrowRightBase, { weight: "bold", className: "icon-nudge" });
 export const ArrowLeft = /* @__PURE__ */ decorative(ArrowLeftBase, { weight: "bold" });
+export const Eye = /* @__PURE__ */ decorative(EyeBase, { weight: "bold" });
+export const EyeSlash = /* @__PURE__ */ decorative(EyeSlashBase, { weight: "bold" });
 export const ArrowDown = /* @__PURE__ */ decorative(ArrowDownBase, { weight: "bold" });
 export const CaretDown = /* @__PURE__ */ decorative(CaretDownBase, { weight: "bold" });
 export const CaretRight = /* @__PURE__ */ decorative(CaretRightBase, { weight: "bold" });

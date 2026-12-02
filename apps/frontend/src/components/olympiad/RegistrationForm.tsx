@@ -1214,6 +1214,7 @@ function GroupBox({ group, warning, pending, t }: { group: GroupId | ""; warning
       <span className="grid min-w-0 gap-0.5">
         <b className="font-display">{group ? t.group.yours(group) : warning ? t.group.undecided : t.group.empty}</b>
         <span className="text-[14px] text-muted">{group ? t.group.summary[group] : warning || pending || t.group.fillAbove}</span>
+        {group && t.group.bonus[group] && <span className="text-[14px] font-bold text-success">{t.group.bonus[group]}</span>}
       </span>
     </div>
   );

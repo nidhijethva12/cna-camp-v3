@@ -353,6 +353,8 @@ export interface Document {
    * What the PDF is, e.g. “Olympiad 2.0 official notice”.
    */
   title: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -383,6 +385,7 @@ export interface Media {
    * Tick only for CNA's own photos. Unticked photos must be replaced or credited before launch.
    */
   ownedByCna?: boolean | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -431,6 +434,7 @@ export interface Video {
    */
   ambient?: boolean | null;
   showInGallery?: boolean | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1119,16 +1123,23 @@ export interface OlympiadAmbassador {
 export interface ExpeditionRegistration {
   id: string;
   regId?: string | null;
-  status?: ('pending' | 'paid' | 'failed') | null;
+  status?: ('pending' | 'paid' | 'registered' | 'failed') | null;
   fee?: number | null;
   name?: string | null;
   whatsapp?: string | null;
+  email?: string | null;
   district?: string | null;
   age?: number | null;
   gender?: ('female' | 'male' | 'undisclosed') | null;
   paidAt?: string | null;
   razorpayPaymentId?: string | null;
   razorpayOrderId?: string | null;
+  mail?: {
+    status?: ('waiting' | 'skipped' | 'sent' | 'delivered' | 'read' | 'failed') | null;
+    at?: string | null;
+    error?: string | null;
+    providerId?: string | null;
+  };
   message?: {
     status?: ('waiting' | 'skipped' | 'sent' | 'delivered' | 'read' | 'failed') | null;
     at?: string | null;
@@ -1499,6 +1510,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   credit?: T;
   ownedByCna?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1531,6 +1543,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1554,6 +1568,7 @@ export interface VideosSelect<T extends boolean = true> {
   order?: T;
   ambient?: T;
   showInGallery?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1721,12 +1736,21 @@ export interface ExpeditionRegistrationsSelect<T extends boolean = true> {
   fee?: T;
   name?: T;
   whatsapp?: T;
+  email?: T;
   district?: T;
   age?: T;
   gender?: T;
   paidAt?: T;
   razorpayPaymentId?: T;
   razorpayOrderId?: T;
+  mail?:
+    | T
+    | {
+        status?: T;
+        at?: T;
+        error?: T;
+        providerId?: T;
+      };
   message?:
     | T
     | {
@@ -2680,6 +2704,9 @@ export interface ExpeditionSetting {
   registrationMode: 'auto' | 'open' | 'closed';
   opensAt: string;
   closesAt: string;
+  /**
+   * 0 makes registration free: no payment opens and the page does not mention a fee.
+   */
   fee: number;
   minAge: number;
   updatedAt?: string | null;
