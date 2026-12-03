@@ -9,7 +9,6 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { CountUp } from "@/components/ui/CountUp";
 import { FaqList } from "@/components/ui/FaqList";
 import {
-  ArrowDown,
   ArrowRight,
   CalendarBlank,
   Check,
@@ -99,15 +98,6 @@ export default async function ExpeditionPage() {
               {badge}
             </span>
           </div>
-          <a
-            href="#about"
-            className="exp-rise mt-9 hidden items-center gap-2 text-[14px] font-semibold text-light/80 [animation-delay:360ms] hover:text-light sm:inline-flex"
-          >
-            <span className="exp-bob grid h-8 w-8 place-items-center rounded-full ring-1 ring-light/40">
-              <ArrowDown />
-            </span>
-            See what the expedition is
-          </a>
         </div>
       </section>
 

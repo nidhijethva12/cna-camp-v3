@@ -138,11 +138,11 @@ const adultJourney: JourneyStep[] = [
   { title: "Round 4, Marine camp in Gujarat", note: "Two live lucky draws: Manali 2027 and Sindhu Darshan yatra 2027", goal: true },
 ];
 
-/** Group D also gets a free trip inside Gujarat for registering, before any lucky draw. */
+/** Group D also gets a free camp inside Gujarat for registering; it comes before Round 4. */
 const groupDJourney: JourneyStep[] = [
-  adultJourney[0],
-  { title: "1 free trip inside Gujarat", note: "For every registered Group D participant" },
-  ...adultJourney.slice(1),
+  ...adultJourney.slice(0, -1),
+  { title: "1 free camp inside Gujarat", note: "For every registered Group D participant, before Round 4" },
+  ...adultJourney.slice(-1),
 ];
 
 const ageLine = "Age 14 to 16 (13 years completed on the day you fill the form)";
@@ -347,7 +347,7 @@ export const olympiad: OlympiadContent = {
       feeSummary: "₹1,651",
       quiz: "No online quiz. After a government document check, an online live lucky draw picks who goes straight to Round 4 (Marine camp).",
       prize:
-        "1 free trip inside Gujarat for every registered participant. On top of that, two live lucky draws at Round 4: the Astro Adventure Trekking Camp, Manali 2027 (Lavkumar Khachar scholarship, up to 60%*) and the Sindhu Darshan yatra, Leh-Ladakh 2027 (100%*). Win Ladakh and bring 1 person along (husband / wife / friend 18+ / own child), both on 100%*.",
+        "1 free camp inside Gujarat for every registered participant, before Round 4. On top of that, two live lucky draws at Round 4: the Astro Adventure Trekking Camp, Manali 2027 (Lavkumar Khachar scholarship, up to 60%*) and the Sindhu Darshan yatra, Leh-Ladakh 2027 (100%*). Win Ladakh and bring 1 person along (husband / wife / friend 18+ / own child), both on 100%*.",
       journey: groupDJourney,
     },
     {
@@ -500,7 +500,7 @@ export const olympiad: OlympiadContent = {
     {
       question: "Can adults join?",
       answer:
-        "Yes. They join Group D, and teachers join Group E. There is no online quiz for them. After a government document check, an online live lucky draw picks who goes straight to Round 4. Every registered Group D participant gets 1 free trip inside Gujarat.",
+        "Yes. They join Group D, and teachers join Group E. There is no online quiz for them. After a government document check, an online live lucky draw picks who goes straight to Round 4. Every registered Group D participant also gets 1 free camp inside Gujarat.",
     },
     {
       question: "How do I register?",

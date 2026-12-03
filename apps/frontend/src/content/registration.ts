@@ -59,7 +59,9 @@ export const registrationText = {
         E: "Teacher · Teaching in a school or retired",
       } satisfies Record<GroupId, string>,
       /** An extra benefit of a group, shown under its summary. */
-      bonus: { D: "Bonus: every registered Group D participant gets 1 free trip inside Gujarat." } as Partial<Record<GroupId, string>>,
+      bonus: { D: "Bonus: every registered Group D participant gets 1 free camp inside Gujarat, before Round 4." } as Partial<
+        Record<GroupId, string>
+      >,
       warnings: {
         adultUnder18: 'Under 18? Please select "Student".',
         tooYoung: "Age is under 13 years, so you can't take part this time.",
@@ -430,7 +432,9 @@ export const registrationText = {
         D: "18+ કોઈ પણ",
         E: "Teacher · School માં ભણાવતા કે retired",
       } satisfies Record<GroupId, string>,
-      bonus: { D: "Bonus: Group D માં register કરનાર દરેકને Gujarat ની અંદર 1 trip free મળશે." } as Partial<Record<GroupId, string>>,
+      bonus: { D: "Bonus: Group D માં register કરનાર દરેકને Round 4 પહેલાં Gujarat ની અંદર 1 camp free મળશે." } as Partial<
+        Record<GroupId, string>
+      >,
       warnings: {
         adultUnder18: '18 થી નાના હોય તો "Student" select કરો.',
         tooYoung: "Age 13 વર્ષથી ઓછી છે, એટલે આ વખતે ભાગ નહીં લઈ શકાય.",
