@@ -1182,7 +1182,7 @@ export const trips: SeedTrip[] = [
     img: "cna/narara/03",
     gallery: ["cna/narara/01", "cna/narara/07", "cna/narara/02", "cna/narara/06", "cna/narara/05", "cna/narara/03", "cna/narara/04"],
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-    start: "Rajkot",
+    start: "Rajkot - Jamnagar",
     activities: ["Low-tide coral walk", "Marine life spotting", "Bird watching", "Coastal walk"],
     campus: null,
     featured: false,
