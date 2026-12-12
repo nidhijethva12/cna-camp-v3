@@ -31,7 +31,13 @@ export const regions: Record<RegionSlug, { label: string; blurb: string }> = {
 export const regionOrder: RegionSlug[] = ["gujarat", "north-east", "across-india"];
 
 /** Trips whose next batch leads the batch lists (homepage and Upcoming Batches), in this order; the rest follow by date. */
-export const pinnedBatchTrips = ["white-rann-of-kutch", "astro-adventure-manali", "bet-dwarka-marine-camp", "manali-snow-camp"];
+export const pinnedBatchTrips = [
+  "marine-adventure-camp",
+  "white-rann-of-kutch",
+  "astro-adventure-manali",
+  "bet-dwarka-marine-camp",
+  "manali-snow-camp",
+];
 
 export const tripsByRegionHref = (region: RegionSlug) => `/trips?region=${region}`;
 
