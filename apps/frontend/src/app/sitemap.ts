@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { olympiadVisible } from "@/content/site";
 import { getPosts, getTrips } from "@/lib/content";
 import { absoluteUrl, isIndexable } from "@/lib/seo";
 
@@ -27,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [trips, posts] = await Promise.all([getTrips(), getPosts()]);
   return [
     ...publicPages.map((path) => ({ url: absoluteUrl(path) })),
-    ...["/olympiad", "/olympiad/gu"].map((path) => ({
+    ...(olympiadVisible ? ["/olympiad", "/olympiad/gu"] : []).map((path) => ({
       url: absoluteUrl(path),
       alternates: { languages: { en: absoluteUrl("/olympiad"), gu: absoluteUrl("/olympiad/gu") } },
     })),

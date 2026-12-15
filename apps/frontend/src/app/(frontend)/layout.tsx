@@ -7,7 +7,7 @@ import { OlympiadPopup } from "@/components/olympiad/OlympiadPopup";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { site } from "@/content/site";
+import { olympiadVisible, site } from "@/content/site";
 import { getSiteSettings, type SiteSettings } from "@/lib/content";
 import { getOlympiadPhase } from "@/lib/olympiad/settings";
 import { metaPixelId } from "@/lib/metaPixel";
@@ -104,7 +104,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main">{children}</main>
         <SiteFooter />
         <ContactShortcuts olympiadOpen={phase === "open"} />
-        {phase !== "closed" && <OlympiadPopup open={phase === "open"} />}
+        {olympiadVisible && phase !== "closed" && <OlympiadPopup open={phase === "open"} />}
         <JsonLd data={organizationLd(contact)} />
       </body>
     </html>

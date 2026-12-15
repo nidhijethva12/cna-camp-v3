@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { enquireHref, mainNav, site } from "@/content/site";
+import { enquireHref, mainNav, olympiadVisible, site } from "@/content/site";
 import { getSiteSettings } from "@/lib/content";
 import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
 
 const afterBatches = mainNav.findIndex((item) => item.href === "/batches") + 1;
-const nav = [...mainNav.slice(0, afterBatches), { label: "Olympiad", href: "/olympiad", hot: true }, ...mainNav.slice(afterBatches)];
+const nav = olympiadVisible
+  ? [...mainNav.slice(0, afterBatches), { label: "Olympiad", href: "/olympiad", hot: true }, ...mainNav.slice(afterBatches)]
+  : mainNav;
 
 export async function SiteHeader() {
   const contact = await getSiteSettings();

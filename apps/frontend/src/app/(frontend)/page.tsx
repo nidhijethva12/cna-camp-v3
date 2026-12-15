@@ -16,7 +16,7 @@ import { TripSearch } from "@/components/home/TripSearch";
 import { UpcomingBatches } from "@/components/home/UpcomingBatches";
 import { WhyCna } from "@/components/home/WhyCna";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { site } from "@/content/site";
+import { olympiadVisible, site } from "@/content/site";
 import {
   getFeaturedTrips,
   getHome,
@@ -92,7 +92,7 @@ export default async function HomePage() {
       <Audiences content={home.audiences} />
       <WhyCna content={home.why} />
       <Reviews reviews={reviews} />
-      <OurAmbassadors />
+      {olympiadVisible && <OurAmbassadors />}
       <Filmstrip content={home.gallery} />
       <FaqEnquiry faqs={faqs} />
       <JsonLd data={websiteLd} />

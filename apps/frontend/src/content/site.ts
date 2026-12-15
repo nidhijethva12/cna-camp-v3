@@ -75,6 +75,9 @@ export const mainNav: NavItem[] = [
   { label: "Blog", href: "/blog" },
 ];
 
+/** The Olympiad is hidden from the site for now: no menu item, no popup, and its pages send visitors home. Set to true to bring it back. */
+export const olympiadVisible = false;
+
 export const footerNav = {
   regions: [
     ...regionOrder.map((r) => ({ label: regions[r].label, href: tripsByRegionHref(r) })),
@@ -82,7 +85,7 @@ export const footerNav = {
   ],
   company: [
     { label: "About us", href: "/about" },
-    { label: "Olympiad", href: "/olympiad", hot: true },
+    ...(olympiadVisible ? [{ label: "Olympiad", href: "/olympiad", hot: true }] : []),
     { label: "Sindhu Darshan Yatra", href: "/sarasvati-sindhu-darshan-yatra" },
     { label: "Contact us", href: "/contact" },
   ],
